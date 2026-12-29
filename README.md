@@ -9,10 +9,13 @@ Scenarios are written as Gherkin `.feature` files, step definitions are written 
 # 1. Make sure Xcode-beta is selected
 xcode-select -p   # should print /Applications/Xcode-beta.app/Contents/Developer
 
-# 2. Install the app under test and run every scenario on a booted iPhone simulator
-APP_PATH=/path/to/TodoLite.app scripts/run_tests.sh
+# 2. Put the simulator build of the app under test in apps/ (git ignores this folder)
+cp -R /path/to/TodoLite.app apps/
 
-# 3. Once the app is installed, APP_PATH can be left out. Run only some tags (comma-separated, matched as "or")
+# 3. Run every scenario on a booted iPhone simulator
+scripts/run_tests.sh
+
+# 4. Run only some tags (comma-separated, matched as "or")
 scripts/run_tests.sh smoke
 scripts/run_tests.sh regression,login
 ```
@@ -26,6 +29,7 @@ Requirements: Xcode-beta (iOS 27 SDK), at least one booted iPhone simulator, and
 .
 |-- project.yml                 # XcodeGen project definition (regenerate .xcodeproj after editing)
 |-- TodoLiteUITests.xcodeproj   # Generated from project.yml
+|-- apps/                       # The app under test, TodoLite.app (git-ignored, not committed)
 |-- UITests/
 |   |-- Features/               # Gherkin scenarios (bundled into the test bundle as a folder)
 |   |-- Steps/                  # Step definitions, one StepGroup per feature area
@@ -70,7 +74,9 @@ The tests build these arguments in `UITests/Support/AppLauncher.swift` and pin t
 
 ## Getting the .app
 
-The tests need a **simulator** build of TodoLite (not an `.ipa`). Build it in the app project and pass its path in `APP_PATH`. The script installs it with `xcrun simctl install` before the tests run.
+The tests need a **simulator** build of TodoLite (not an `.ipa`). Build it in the app project and copy it to `apps/TodoLite.app`. The script installs it with `xcrun simctl install` before the tests run.
+
+Do not commit the `.app`. It is a binary that changes on every build, and `apps/` is in `.gitignore`.
 
 ## Running tests
 
@@ -80,7 +86,7 @@ scripts/run_tests.sh [tags]
 
 | Variable | Meaning |
 |---|---|
-| `APP_PATH` | The TodoLite `.app` to install first. If you leave it out, the app must already be installed, or the script stops. |
+| `APP_PATH` | The TodoLite `.app` to install first. Default: `apps/TodoLite.app`. If neither exists, the app must already be installed, or the script stops. |
 | `SIMULATOR_UDID` | The simulator to use. If you leave it out, the first booted iPhone is used. |
 
 - The script never creates or boots a simulator; it fails right away if none is booted.

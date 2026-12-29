@@ -22,3 +22,6 @@ xcuserdata/
 .idea/
 .vscode/
 *.swp
+
+# App under test: put the simulator build here, never commit it
+apps/

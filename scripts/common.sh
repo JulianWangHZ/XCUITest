@@ -5,6 +5,7 @@ ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 PROJECT="$ROOT_DIR/TodoLiteUITests.xcodeproj"
 SCHEME="TodoLiteUITests"
 APP_BUNDLE_ID="app.todolite.TodoLite"
+DEFAULT_APP_PATH="$ROOT_DIR/apps/TodoLite.app"
 BUILD_DIR="$ROOT_DIR/build"
 DERIVED_DATA="$BUILD_DIR/DerivedData"
 
@@ -23,14 +24,18 @@ pick_simulator() {
   echo "$udid"
 }
 
-# Installs APP_PATH on the simulator when it is set; otherwise checks that the app is already there.
+# Installs the app under test: APP_PATH when set, otherwise apps/TodoLite.app when it exists.
+# With neither, the app must already be installed on the simulator.
 install_app() {
   local udid="$1"
+  if [[ -z "${APP_PATH:-}" && -d "$DEFAULT_APP_PATH" ]]; then
+    APP_PATH="$DEFAULT_APP_PATH"
+  fi
   if [[ -n "${APP_PATH:-}" ]]; then
     [[ -d "$APP_PATH" ]] || die "APP_PATH does not exist: $APP_PATH"
     echo "==> Installing $APP_PATH"
     xcrun simctl install "$udid" "$APP_PATH"
   elif ! xcrun simctl get_app_container "$udid" "$APP_BUNDLE_ID" >/dev/null 2>&1; then
-    die "$APP_BUNDLE_ID is not installed on $udid. Set APP_PATH=/path/to/TodoLite.app."
+    die "$APP_BUNDLE_ID is not installed on $udid. Copy TodoLite.app into apps/, or set APP_PATH=/path/to/TodoLite.app."
   fi
 }

@@ -5,7 +5,7 @@
 #   scripts/run_tests.sh smoke           # scenarios tagged @smoke
 #   scripts/run_tests.sh smoke,login     # scenarios tagged @smoke OR @login
 # Env:
-#   APP_PATH        the simulator build of TodoLite.app to install first (optional when already installed)
+#   APP_PATH        the simulator build of TodoLite.app to install first (default: apps/TodoLite.app)
 #   SIMULATOR_UDID  the simulator to use; otherwise the first booted iPhone
 set -euo pipefail
 source "$(dirname "$0")/common.sh"

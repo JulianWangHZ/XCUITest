@@ -1,0 +1,24 @@
+build/
+DerivedData/
+*.xcresult
+xcuserdata/
+*.xcuserstate
+.DS_Store
+.swiftpm/
+
+# Signing and secrets: never commit
+*.p12
+*.mobileprovision
+*.cer
+.env
+
+# Distribution artifacts
+*.ipa
+*.dSYM
+*.dSYM.zip
+.build/
+
+# Editors
+.idea/
+.vscode/
+*.swp
